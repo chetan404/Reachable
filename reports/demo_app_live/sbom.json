@@ -1,0 +1,111 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-16T09:00:20+00:00",
+    "tools": [
+      {
+        "vendor": "Reachable",
+        "name": "reachable",
+        "version": "1.0.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "demo_app"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "Flask",
+      "version": "1.1.2",
+      "purl": "pkg:pypi/flask@1.1.2"
+    },
+    {
+      "type": "library",
+      "name": "Werkzeug",
+      "version": "1.0.1",
+      "purl": "pkg:pypi/werkzeug@1.0.1"
+    },
+    {
+      "type": "library",
+      "name": "Jinja2",
+      "version": "2.11.2",
+      "purl": "pkg:pypi/jinja2@2.11.2"
+    },
+    {
+      "type": "library",
+      "name": "MarkupSafe",
+      "version": "1.1.1",
+      "purl": "pkg:pypi/markupsafe@1.1.1"
+    },
+    {
+      "type": "library",
+      "name": "itsdangerous",
+      "version": "1.1.0",
+      "purl": "pkg:pypi/itsdangerous@1.1.0"
+    },
+    {
+      "type": "library",
+      "name": "click",
+      "version": "7.1.2",
+      "purl": "pkg:pypi/click@7.1.2"
+    },
+    {
+      "type": "library",
+      "name": "PyYAML",
+      "version": "5.3",
+      "purl": "pkg:pypi/pyyaml@5.3"
+    },
+    {
+      "type": "library",
+      "name": "requests",
+      "version": "2.19.1",
+      "purl": "pkg:pypi/requests@2.19.1"
+    },
+    {
+      "type": "library",
+      "name": "urllib3",
+      "version": "1.24.1",
+      "purl": "pkg:pypi/urllib3@1.24.1"
+    },
+    {
+      "type": "library",
+      "name": "idna",
+      "version": "2.7",
+      "purl": "pkg:pypi/idna@2.7"
+    },
+    {
+      "type": "library",
+      "name": "certifi",
+      "version": "2018.11.29",
+      "purl": "pkg:pypi/certifi@2018.11.29"
+    },
+    {
+      "type": "library",
+      "name": "chardet",
+      "version": "3.0.4",
+      "purl": "pkg:pypi/chardet@3.0.4"
+    },
+    {
+      "type": "library",
+      "name": "Pillow",
+      "version": "8.1.0",
+      "purl": "pkg:pypi/pillow@8.1.0"
+    },
+    {
+      "type": "library",
+      "name": "numpy",
+      "version": "1.16.0",
+      "purl": "pkg:pypi/numpy@1.16.0"
+    },
+    {
+      "type": "library",
+      "name": "paramiko",
+      "version": "2.4.0",
+      "purl": "pkg:pypi/paramiko@2.4.0"
+    }
+  ]
+}

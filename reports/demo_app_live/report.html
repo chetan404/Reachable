@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reachable report: demo_app</title><style>
+:root{--bg:#0e131d;--card:#161d2b;--line:#27324a;--text:#e8edf7;--muted:#9aa7c0;--accent:#6ea8ff;
+--critical:#ff5c6c;--high:#ff9b45;--medium:#f2cf57;--low:#78d68c;--none:#7b879f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 60px}h1{margin:0 0 4px;font-size:28px}h2{margin:36px 0 12px;font-size:19px}
+h4{margin:14px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.muted{color:var(--muted)}code{font:13px ui-monospace,Menlo,Consolas,monospace;background:#0b1019;padding:1px 6px;border-radius:5px}
+.hero{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch;margin:16px 0}
+.headline{flex:2 1 340px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.headline .big{font-size:34px;font-weight:700;line-height:1.15}.headline .big span{color:var(--accent)}
+.tiles{flex:3 1 380px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.tile b{display:block;font-size:26px}
+.funnel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.frow{display:grid;grid-template-columns:230px 1fr 44px;gap:12px;align-items:center;margin:8px 0}
+.bar{background:#0b1019;border-radius:8px;height:22px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f86e8,#6ea8ff);border-radius:8px;transition:width .35s}
+.frow .n{font-weight:700;text-align:right}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.compare{grid-template-columns:1fr}.frow{grid-template-columns:1fr 1fr 40px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;max-height:420px;overflow:auto}
+.panel ul{margin:8px 0 0;padding-left:18px}.panel li{margin:4px 0}
+.badge{display:inline-block;min-width:74px;text-align:center;font-weight:700;font-size:12px;padding:2px 9px;border-radius:999px;color:#10131a}
+.t-critical{background:var(--critical)}.t-high{background:var(--high)}.t-medium{background:var(--medium)}.t-low{background:var(--low)}.t-none{background:var(--none);color:#fff}
+details.item{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+details.item>summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+details.item>summary::-webkit-details-marker{display:none}
+details.item .body{padding:2px 16px 16px;border-top:1px solid var(--line)}
+ol.path{list-style:none;margin:6px 0;padding:0}ol.path li{display:flex;gap:10px;align-items:baseline;padding:6px 10px;margin:4px 0;background:#0b1019;border-left:3px solid var(--accent);border-radius:6px}
+ol.path li.last{border-left-color:var(--critical)}ol.path .where{margin-left:auto;color:var(--muted);font:12px ui-monospace,Menlo,monospace}
+.fix{background:#10253a;border:1px solid #1f4268;border-radius:8px;padding:8px 12px}
+.item.fixed{opacity:.35;text-decoration:line-through}
+.sim label{display:block;padding:8px 12px;margin:6px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.sim input{margin-right:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td,th{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}th{color:var(--muted);font-weight:600}
+tr.item.fixed td{opacity:.35;text-decoration:line-through}
+footer{margin-top:40px;color:var(--muted);font-size:13px}
+</style></head>
+<body><div class="wrap">
+<h1>Reachable</h1>
+<div class="muted">Supply-chain risk, proven by call path &middot; target <code>demo_app</code> &middot; 2026-12-16 14:32</div>
+<div class="hero">
+  <div class="headline"><div class="big"><span>122</span> alerts &rarr; <span>16</span> proven priority risks</div>
+    <p class="muted">12 alerts are proven not reachable. 94 reachable alerts are lower priority.
+    Advisory source: OSV.dev (live).</p></div>
+  <div class="tiles"><div class="tile"><b>2</b><span class="muted">Critical</span></div><div class="tile"><b>14</b><span class="muted">High</span></div><div class="tile"><b>94</b><span class="muted">Medium</span></div><div class="tile"><b>0</b><span class="muted">Low</span></div><div class="tile"><b>15</b><span class="muted">Packages</span></div>
+  <div class="tile"><b>12</b><span class="muted">Not reachable</span></div></div>
+</div>
+
+<h2>The funnel</h2><div class="funnel"><div class="frow"><span>Scanner alerts (every CVE found)</span><div class="bar"><i id="b-alerts" style="width:100%"></i></div><span class="n" id="n-alerts">122</span></div><div class="frow"><span>In packages your code uses</span><div class="bar"><i id="b-used" style="width:93%"></i></div><span class="n" id="n-used">113</span></div><div class="frow"><span>Vulnerable code is reachable</span><div class="bar"><i id="b-reach" style="width:90%"></i></div><span class="n" id="n-reach">110</span></div><div class="frow"><span>Priority: Critical + High</span><div class="bar"><i id="b-prio" style="width:13%"></i></div><span class="n" id="n-prio">16</span></div></div>
+<h2>Before vs after</h2>
+<div class="compare"><div class="panel"><b>Typical scanner output</b> <span class="muted">(flat list, no context)</span><ul><li><code>CVE-2022-23491</code> certifi 2018.11.29 <span class='muted'>(Moderate)</span></li><li><code>CVE-2023-37920</code> certifi 2018.11.29 <span class='muted'>(High)</span></li><li><code>CVE-2024-39689</code> certifi 2018.11.29 <span class='muted'>(High)</span></li><li><code>CVE-2023-30861</code> Flask 1.1.2 <span class='muted'>(High)</span></li><li><code>CVE-2026-27205</code> Flask 1.1.2 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-3651</code> idna 2.7 <span class='muted'>(High)</span></li><li><code>CVE-2026-45409</code> idna 2.7 <span class='muted'>(Moderate)</span></li><li><code>CVE-2020-28493</code> Jinja2 2.11.2 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-22195</code> Jinja2 2.11.2 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-34064</code> Jinja2 2.11.2 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-56326</code> Jinja2 2.11.2 <span class='muted'>(High)</span></li><li><code>CVE-2025-27516</code> Jinja2 2.11.2 <span class='muted'>(Moderate)</span></li><li><code>CVE-2019-6446</code> numpy 1.16.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2021-33430</code> numpy 1.16.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2021-34141</code> numpy 1.16.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2021-41495</code> numpy 1.16.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-41496</code> numpy 1.16.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2018-1000805</code> paramiko 2.4.0 <span class='muted'>(High)</span></li><li><code>CVE-2018-7750</code> paramiko 2.4.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2022-24302</code> paramiko 2.4.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-44405</code> paramiko 2.4.0 <span class='muted'>(Low)</span></li><li><code>CVE-2021-23437</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-25287</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2021-25288</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2021-25289</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2021-25290</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-25291</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-25292</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2021-25293</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-27921</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-27922</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-27923</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-28675</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2021-28676</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-28677</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2021-28678</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2021-34552</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2022-22815</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2022-22816</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2022-22817</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2022-24303</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2022-45198</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2022-45199</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2023-44271</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2023-4863</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2023-50447</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2024-28219</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-112390</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112391</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-112392</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112393</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2026-112394</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112397</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112398</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2026-112399</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112401</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-112402</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112403</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2026-112404</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112406</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112892</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112894</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112895</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112896</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112897</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112899</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-112900</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2026-112901</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-112902</code> Pillow 8.1.0 <span class='muted'>(Critical)</span></li><li><code>CVE-2026-128066</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-128067</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-42308</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-42310</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-54058</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-54059</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-54060</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-55379</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-55380</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-55798</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-59197</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-59198</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-59199</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-59200</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-59205</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-96636</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-96637</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-96640</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-96641</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-96642</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>CVE-2026-96644</code> Pillow 8.1.0 <span class='muted'>(High)</span></li><li><code>GHSA-4fx9-vc88-q2xc</code> Pillow 8.1.0 <span class='muted'>(Low)</span></li><li><code>PYSEC-2023-175</code> Pillow 8.1.0 <span class='muted'>(Moderate)</span></li><li><code>CVE-2020-14343</code> PyYAML 5.3 <span class='muted'>(Critical)</span></li><li><code>CVE-2020-1747</code> PyYAML 5.3 <span class='muted'>(Critical)</span></li><li><code>CVE-2018-18074</code> requests 2.19.1 <span class='muted'>(High)</span></li><li><code>CVE-2023-32681</code> requests 2.19.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-35195</code> requests 2.19.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-47081</code> requests 2.19.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-25645</code> requests 2.19.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2018-25091</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2019-11236</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2019-11324</code> urllib3 1.24.1 <span class='muted'>(High)</span></li><li><code>CVE-2020-26137</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2023-43804</code> urllib3 1.24.1 <span class='muted'>(High)</span></li><li><code>CVE-2023-45803</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2024-37891</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2025-50181</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2025-66418</code> urllib3 1.24.1 <span class='muted'>(High)</span></li><li><code>CVE-2025-66471</code> urllib3 1.24.1 <span class='muted'>(High)</span></li><li><code>CVE-2026-21441</code> urllib3 1.24.1 <span class='muted'>(High)</span></li><li><code>CVE-2026-44431</code> urllib3 1.24.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-97689</code> urllib3 1.24.1 <span class='muted'>(High)</span></li><li><code>CVE-2022-29361</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2023-23934</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2023-25577</code> Werkzeug 1.0.1 <span class='muted'>(High)</span></li><li><code>CVE-2023-46136</code> Werkzeug 1.0.1 <span class='muted'>(High)</span></li><li><code>CVE-2024-34069</code> Werkzeug 1.0.1 <span class='muted'>(High)</span></li><li><code>CVE-2024-49766</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2025-66221</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-102598</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-21860</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li><li><code>CVE-2026-27199</code> Werkzeug 1.0.1 <span class='muted'>(Moderate)</span></li></ul></div>
+<div class="panel"><b>Reachable output</b> <span class="muted">(proven, prioritised)</span><ul><li><span class='badge t-critical'>Critical</span> <b>PyYAML</b> <code>CVE-2020-14343</code><br><span class='muted'>POST /config/import → helpers.parse_config() → yaml.load</span></li><li><span class='badge t-critical'>Critical</span> <b>PyYAML</b> <code>CVE-2020-1747</code><br><span class='muted'>POST /config/import → helpers.parse_config() → yaml.load</span></li><li><span class='badge t-high'>High</span> <b>Flask</b> <code>CVE-2023-30861</code><br><span class='muted'>POST /login → flask.session</span></li><li><span class='badge t-high'>High</span> <b>requests</b> <code>CVE-2018-18074</code><br><span class='muted'>GET /preview → helpers.fetch_preview() → requests.get</span></li><li><span class='badge t-high'>High</span> <b>requests</b> <code>CVE-2023-32681</code><br><span class='muted'>GET /preview → helpers.fetch_preview() → requests.get</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2021-25289</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2021-34552</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2026-112398</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2026-112403</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2026-112393</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2026-112900</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2021-25287</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2021-25288</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2022-24303</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2026-112902</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li><li><span class='badge t-high'>High</span> <b>Pillow</b> <code>CVE-2023-4863</code><br><span class='muted'>POST /upload → PIL.Image.open</span></li></ul></div></div>
+<h2>Fix simulator</h2><p class="muted">Tick an upgrade to see the funnel and findings update.</p><div class="sim"><label><input class="fixbox" type="checkbox" value="pyyaml"> Upgrade <b>PyYAML</b> 5.3 &rarr; 5.4 <span class="muted">(clears 2 alert(s), 2 priority)</span></label><label><input class="fixbox" type="checkbox" value="pillow"> Upgrade <b>Pillow</b> 8.1.0 &rarr; 13.0.0 <span class="muted">(clears 71 alert(s), 11 priority)</span></label><label><input class="fixbox" type="checkbox" value="requests"> Upgrade <b>requests</b> 2.19.1 &rarr; 2.33.0 <span class="muted">(clears 5 alert(s), 2 priority)</span></label><label><input class="fixbox" type="checkbox" value="flask"> Upgrade <b>Flask</b> 1.1.2 &rarr; 3.1.3 <span class="muted">(clears 2 alert(s), 1 priority)</span></label><label><input class="fixbox" type="checkbox" value="urllib3"> Upgrade <b>urllib3</b> 1.24.1 &rarr; 2.8.0 <span class="muted">(clears 13 alert(s), 0 priority)</span></label><label><input class="fixbox" type="checkbox" value="werkzeug"> Upgrade <b>Werkzeug</b> 1.0.1 &rarr; 3.1.9 <span class="muted">(clears 10 alert(s), 0 priority)</span></label><label><input class="fixbox" type="checkbox" value="jinja2"> Upgrade <b>Jinja2</b> 2.11.2 &rarr; 3.1.6 <span class="muted">(clears 5 alert(s), 0 priority)</span></label><label><input class="fixbox" type="checkbox" value="certifi"> Upgrade <b>certifi</b> 2018.11.29 &rarr; 2024.7.4 <span class="muted">(clears 3 alert(s), 0 priority)</span></label><label><input class="fixbox" type="checkbox" value="idna"> Upgrade <b>idna</b> 2.7 &rarr; 3.15 <span class="muted">(clears 2 alert(s), 0 priority)</span></label></div>
+<h2>Reachable findings (110)</h2>
+<details class="item" data-fix="pyyaml" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-critical">Critical</span>
+    <b>PyYAML 5.3</b> <code>CVE-2020-14343</code>
+    <span class="muted">CVSS 9.8 &middot; function-level &middot; public HTTP route &middot; score 89.4</span></summary>
+  <div class="body">
+    <p>PyYAML 5.3 is affected by CVE-2020-14343: Improper Input Validation in PyYAML. Your code reaches the vulnerable function: POST /config/import [app.py:42] -&gt; helpers.parse_config() [app.py:44] -&gt; yaml.load [helpers.py:13].</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /config/import</code><span class="where">app.py:42</span></li><li><code>helpers.parse_config()</code><span class="where">app.py:44</span></li><li class="last"><code>yaml.load</code><span class="where">helpers.py:13</span></li></ol>
+    <h4>Why this score</h4><ul><li>Vulnerable function is called: yaml.load</li><li>Reached from public HTTP route: POST /config/import</li><li>Severity CRITICAL (CVSS 9.8)</li><li>Fix available: 5.4</li></ul>
+    <p class="muted">Advisory note: Arbitrary code execution when untrusted YAML is parsed with FullLoader / full_load. Not triggered when a safe loader is passed explicitly.</p>
+    <p class="fix"><b>Fix:</b> Upgrade PyYAML from 5.3 to 5.4 or later (pip install &#x27;PyYAML&gt;=5.4&#x27;).</p>
+    <p class="muted">Confidence: High: the vulnerable function is called (function-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pyyaml" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-critical">Critical</span>
+    <b>PyYAML 5.3</b> <code>CVE-2020-1747</code>
+    <span class="muted">CVSS 9.8 &middot; function-level &middot; public HTTP route &middot; score 89.4</span></summary>
+  <div class="body">
+    <p>PyYAML 5.3 is affected by CVE-2020-1747: Improper Input Validation in PyYAML. Your code reaches the vulnerable function: POST /config/import [app.py:42] -&gt; helpers.parse_config() [app.py:44] -&gt; yaml.load [helpers.py:13].</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /config/import</code><span class="where">app.py:42</span></li><li><code>helpers.parse_config()</code><span class="where">app.py:44</span></li><li class="last"><code>yaml.load</code><span class="where">helpers.py:13</span></li></ol>
+    <h4>Why this score</h4><ul><li>Vulnerable function is called: yaml.load</li><li>Reached from public HTTP route: POST /config/import</li><li>Severity CRITICAL (CVSS 9.8)</li><li>Fix available: 5.3.1</li></ul>
+    <p class="muted">Advisory note: FullLoader arbitrary code execution via python/object/new. Not triggered when a safe loader is passed explicitly.</p>
+    <p class="fix"><b>Fix:</b> Upgrade PyYAML from 5.3 to 5.3.1 or later (pip install &#x27;PyYAML&gt;=5.3.1&#x27;).</p>
+    <p class="muted">Confidence: High: the vulnerable function is called (function-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="flask" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Flask 1.1.2</b> <code>CVE-2023-30861</code>
+    <span class="muted">CVSS 7.5 &middot; function-level &middot; public HTTP route &middot; score 82.5</span></summary>
+  <div class="body">
+    <p>Flask 1.1.2 is affected by CVE-2023-30861: Flask vulnerable to possible disclosure of permanent session cookie due to missing Vary: Cookie header. Your code reaches the vulnerable function: POST /login [app.py:36] -&gt; flask.session [app.py:37].</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /login</code><span class="where">app.py:36</span></li><li class="last"><code>flask.session</code><span class="where">app.py:37</span></li></ol>
+    <h4>Why this score</h4><ul><li>Vulnerable function is called: flask.session</li><li>Reached from public HTTP route: POST /login</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2.2.5</li></ul>
+    <p class="muted">Advisory note: Session cookie may be cached by a caching proxy and served to other users. Requires the app to use sessions behind such a proxy, which static analysis cannot see.</p>
+    <p class="fix"><b>Fix:</b> Upgrade Flask from 1.1.2 to 2.2.5 or later (pip install &#x27;Flask&gt;=2.2.5&#x27;).</p>
+    <p class="muted">Confidence: High: the vulnerable function is called (function-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="requests" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>requests 2.19.1</b> <code>CVE-2018-18074</code>
+    <span class="muted">CVSS 7.5 &middot; function-level &middot; public HTTP route &middot; score 82.5</span></summary>
+  <div class="body">
+    <p>requests 2.19.1 is affected by CVE-2018-18074: Insufficiently Protected Credentials in Requests. Your code reaches the vulnerable function: GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24].</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>Vulnerable function is called: requests.get</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2.20.0</li></ul>
+    <p class="muted">Advisory note: Authorization header kept when a redirect goes from HTTPS to HTTP. Any outbound request that follows redirects can be affected.</p>
+    <p class="fix"><b>Fix:</b> Upgrade requests from 2.19.1 to 2.20.0 or later (pip install &#x27;requests&gt;=2.20.0&#x27;).</p>
+    <p class="muted">Confidence: High: the vulnerable function is called (function-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="requests" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>requests 2.19.1</b> <code>CVE-2023-32681</code>
+    <span class="muted">CVSS 6.1 &middot; function-level &middot; public HTTP route &middot; score 78.3</span></summary>
+  <div class="body">
+    <p>requests 2.19.1 is affected by CVE-2023-32681: Unintended leak of Proxy-Authorization header in requests. Your code reaches the vulnerable function: GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24].</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>Vulnerable function is called: requests.get</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 6.1)</li><li>Fix available: 2.31.0</li></ul>
+    <p class="muted">Advisory note: Proxy-Authorization header can leak to the destination on HTTPS redirects.</p>
+    <p class="fix"><b>Fix:</b> Upgrade requests from 2.19.1 to 2.31.0 or later (pip install &#x27;requests&gt;=2.31.0&#x27;).</p>
+    <p class="muted">Confidence: High: the vulnerable function is called (function-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25289</code>
+    <span class="muted">CVSS 9.8 &middot; package-level &middot; public HTTP route &middot; score 74.4</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25289: Out of bounds write in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.8)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-34552</code>
+    <span class="muted">CVSS 9.8 &middot; package-level &middot; public HTTP route &middot; score 74.4</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-34552: Buffer Overflow in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.8)</li><li>Fix available: 8.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.3.0 or later (pip install &#x27;Pillow&gt;=8.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112398</code>
+    <span class="muted">CVSS 9.8 &middot; package-level &middot; public HTTP route &middot; score 74.4</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112398: Pillow: Heap buffer overflow in FlashPix (FPX) JPEG decoding leads to code execution. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.8)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112403</code>
+    <span class="muted">CVSS 9.8 &middot; package-level &middot; public HTTP route &middot; score 74.4</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112403: Pillow: Heap buffer overflow in ImagingJpegDecode. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.8)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112393</code>
+    <span class="muted">CVSS 9.5 &middot; package-level &middot; public HTTP route &middot; score 73.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112393: Pillow: Heap buffer overflow in _tiffWriteProc when saving TIFF to BytesIO. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112900</code>
+    <span class="muted">CVSS 9.5 &middot; package-level &middot; public HTTP route &middot; score 73.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112900: Pillow: Argument Injection in Ghostscript call, potentially leading into RCE. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25287</code>
+    <span class="muted">CVSS 9.1 &middot; package-level &middot; public HTTP route &middot; score 72.3</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25287: Out-of-bounds Read in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.1)</li><li>Fix available: 8.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.2.0 or later (pip install &#x27;Pillow&gt;=8.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25288</code>
+    <span class="muted">CVSS 9.1 &middot; package-level &middot; public HTTP route &middot; score 72.3</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25288: Pillow Out-of-bounds Read vulnerability. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.1)</li><li>Fix available: 8.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.2.0 or later (pip install &#x27;Pillow&gt;=8.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2022-24303</code>
+    <span class="muted">CVSS 9.1 &middot; package-level &middot; public HTTP route &middot; score 72.3</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2022-24303: Path traversal in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.1)</li><li>Fix available: 9.0.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 9.0.1 or later (pip install &#x27;Pillow&gt;=9.0.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112902</code>
+    <span class="muted">CVSS 9.1 &middot; package-level &middot; public HTTP route &middot; score 72.3</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112902:  Pillow: Memory disclosure and segfault in libtiff encoder via crafted TIFF tags. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity CRITICAL (CVSS 9.1)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="1">
+  <summary><span class="badge t-high">High</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2023-4863</code>
+    <span class="muted">CVSS 8.8 &middot; package-level &middot; public HTTP route &middot; score 71.4</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2023-4863: libwebp: OOB write in BuildHuffmanTable. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.8)</li><li>Fix available: 10.0.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 10.0.1 or later (pip install &#x27;Pillow&gt;=10.0.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112394</code>
+    <span class="muted">CVSS 8.2 &middot; package-level &middot; public HTTP route &middot; score 69.6</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112394: Pillow: P;2L and P;4L decoders may read 1 to 3 bytes past the passed buffer size. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.2)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-59197</code>
+    <span class="muted">CVSS 8.2 &middot; package-level &middot; public HTTP route &middot; score 69.6</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-59197: Pillow: Heap out-of-bounds write in `ImageFilter.RankFilter` via integer overflow in `ImagingExpand`. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.2)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2023-50447</code>
+    <span class="muted">CVSS 8.1 &middot; package-level &middot; public HTTP route &middot; score 69.3</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2023-50447: Arbitrary Code Execution in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.1)</li><li>Fix available: 10.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 10.2.0 or later (pip install &#x27;Pillow&gt;=10.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-96644</code>
+    <span class="muted">CVSS 8.1 &middot; package-level &middot; public HTTP route &middot; score 69.3</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-96644: Pillow: Heap over-read in WMF/EMF rendering via 16-bit dimension truncation (Windows builds). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.1)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112390</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112390: Pillow: Infinite loop in MIC n_frames when the embedded TIFF. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112392</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112392: Pillow: NULL dereference in ImagingExpand via rank filters on zero-size images. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112397</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112397: Pillow: Out-of-bounds access in _imagingmorph on a zero-width image. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112399</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112399: Pillow: APNG background disposal allocates full canvas before decompression bomb check. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112402</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112402: Pillow: Double free in ImagingScaleAffine on calloc failure via Image.transform. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112404</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112404: Pillow: OOB read in TiffDecode.c tile and RGBA paths leaks heap memory into pixels. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112406</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112406: Pillow: Infinite loop in PdfParser.rewrite_pages on page tree Parent cycle. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112892</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112892: Pillow: MSP RLE decoder expands a tiny file into unbounded memory. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112894</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112894: Pillow: Quadratic-time DoS in PDF save_all (PdfParser.next_object_id). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112895</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112895: Pillow: Unbounded recursion parsing a PDF page tree or trailer chain (incomplete fix for CVE-2026-42310). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112896</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112896: Pillow: TIFF encoder ColorMap plane-size mismatch causes a heap out-of-bounds read. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112897</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112897: Pillow: TiffDecode returns uninitialized memory as pixels for short JPEG strips. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-128067</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-128067: Pillow: Heap buffer overflow saving TIFF with libtiff when tags override image size. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-54058</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-54058: Pillow: Out-of-bounds read via attacker-controlled row stride on Pillow&#x27;s mmap path (McIdas AREA files). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-96637</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-96637: Pillow: Decompression bomb check bypass in SpiderImagePlugin.seek() leads to unbounded allocation DoS. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-96640</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-96640: Pillow PDF append accepts malformed shared page-tree DAG causing resource exhaustion. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-96642</code>
+    <span class="muted">CVSS 8.0 &middot; package-level &middot; public HTTP route &middot; score 69.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-96642: Pillow: TarIO negative size field causes infinite CPU-spin loop. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-23437</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-23437: Uncontrolled Resource Consumption in pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.3.2</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.3.2 or later (pip install &#x27;Pillow&gt;=8.3.2&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25290</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25290: Out-of-bounds Write in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25291</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25291: Out of bounds read in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25293</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25293: Out of bounds read in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-27921</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-27921: Pillow Denial of Service by Uncontrolled Resource Consumption. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-27922</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-27922: Pillow Uncontrolled Resource Consumption. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-27923</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-27923: Pillow Denial of Service by Uncontrolled Resource Consumption. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-28676</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-28676: Potential infinite loop in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.2.0 or later (pip install &#x27;Pillow&gt;=8.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-28677</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-28677: Uncontrolled Resource Consumption in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 8.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.2.0 or later (pip install &#x27;Pillow&gt;=8.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2022-45198</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2022-45198: Pillow vulnerable to Data Amplification attack. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 9.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 9.2.0 or later (pip install &#x27;Pillow&gt;=9.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2023-44271</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2023-44271: Pillow Denial of Service vulnerability. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 10.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 10.0.0 or later (pip install &#x27;Pillow&gt;=10.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112901</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112901: Pillow: ReDoS in XbmImagePlugin: 512-byte file stalls Image.open() for minutes. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-54059</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-54059: Pillow `PcfFontFile._load_bitmaps()`: `Image.frombytes()` called without `_decompression_bomb_check()` — bomb protection bypass via PCF font loading. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-54060</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-54060: Pillow: `FontFile.compile()`: `Image.new()` called without `_decompression_bomb_check()`. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-55379</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-55379: Pillow `BdfFontFile`: `Image.new()` called without `_decompression_bomb_check()` — bomb protection bypass via font loading. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-55380</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-55380: Pillow `GdImageFile._open()`: image dimensions accepted without `_decompression_bomb_check()`. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-59199</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-59199: Pillow: Heap out-of-bounds write `Image.paste()` / `Image.crop()` via signed coordinate overflow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-59200</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-59200: Pillow: Decompression Bomb DoS via PdfParser.PdfStream.decode(). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-59205</code>
+    <span class="muted">CVSS 7.5 &middot; package-level &middot; public HTTP route &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-59205: Pillow: Controlled heap out-of-bounds write in Pillow `ImageCmsTransform.apply()` via output mode mismatch. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2024-34069</code>
+    <span class="muted">CVSS 7.5 &middot; function-level &middot; dev server / CLI entry &middot; score 67.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2024-34069: Werkzeug debugger vulnerable to remote execution when interacting with attacker controlled domain. Your code reaches the vulnerable function: python app.py [app.py:68] -&gt; werkzeug.debug:enabled [app.py:69].</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>python app.py</code><span class="where">app.py:68</span></li><li class="last"><code>werkzeug.debug:enabled</code><span class="where">app.py:69</span></li></ol>
+    <h4>Why this score</h4><ul><li>Vulnerable function is called: werkzeug.debug:enabled</li><li>Reached from dev server / CLI entry: python app.py</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 3.0.3</li></ul>
+    <p class="muted">Advisory note: The interactive debugger can allow code execution. Only present when the app runs with debug=True.</p>
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 3.0.3 or later (pip install &#x27;Werkzeug&gt;=3.0.3&#x27;).</p>
+    <p class="muted">Confidence: High: the vulnerable function is called (function-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2024-28219</code>
+    <span class="muted">CVSS 6.7 &middot; package-level &middot; public HTTP route &middot; score 65.1</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2024-28219: Pillow buffer overflow vulnerability. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.7)</li><li>Fix available: 10.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 10.3.0 or later (pip install &#x27;Pillow&gt;=10.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-25292</code>
+    <span class="muted">CVSS 6.5 &middot; package-level &middot; public HTTP route &middot; score 64.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-25292: Regular Expression Denial of Service (ReDoS) in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 8.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.1.1 or later (pip install &#x27;Pillow&gt;=8.1.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2022-22815</code>
+    <span class="muted">CVSS 6.5 &middot; package-level &middot; public HTTP route &middot; score 64.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2022-22815: Improper Initialization in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 9.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 9.0.0 or later (pip install &#x27;Pillow&gt;=9.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2022-22816</code>
+    <span class="muted">CVSS 6.5 &middot; package-level &middot; public HTTP route &middot; score 64.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2022-22816: Out-of-bounds Read in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 9.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 9.0.0 or later (pip install &#x27;Pillow&gt;=9.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-59198</code>
+    <span class="muted">CVSS 6.5 &middot; package-level &middot; public HTTP route &middot; score 64.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-59198: Pillow TGA RLE encoder can serialize up to ~57 KB of adjacent heap data into generated images. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-96636</code>
+    <span class="muted">CVSS 6.5 &middot; package-level &middot; public HTTP route &middot; score 64.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-96636: Pillow: Decompression-bomb protection bypass via multi-frame seek() in MPO and DCX (MpoImageFile.seek / DcxImageFile.seek). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-96641</code>
+    <span class="muted">CVSS 6.5 &middot; package-level &middot; public HTTP route &middot; score 64.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-96641: Pillow: Reachable undefined behavior in native integer operations, potentially leading to denial of service or logic integrity compromise. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="requests" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>requests 2.19.1</b> <code>CVE-2024-35195</code>
+    <span class="muted">CVSS 5.6 &middot; package-level &middot; public HTTP route &middot; score 61.8</span></summary>
+  <div class="body">
+    <p>requests 2.19.1 is affected by CVE-2024-35195: Requests `Session` object does not verify requests after making first request with verify=False. Reachable code uses requests (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>requests is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.6)</li><li>Fix available: 2.32.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade requests from 2.19.1 to 2.32.0 or later (pip install &#x27;requests&gt;=2.32.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-28675</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-28675: Pillow denial of service. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 8.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.2.0 or later (pip install &#x27;Pillow&gt;=8.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2021-28678</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2021-28678: Insufficient Verification of Data Authenticity in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 8.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 8.2.0 or later (pip install &#x27;Pillow&gt;=8.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112391</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112391: Pillow: PdfParser can recurse without limit in get_value() and linearize_page_tree(). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112401</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112401: Pillow: Quadratic GIF comment concatenation allows DoS in Image.open(). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-112899</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-112899: Pillow: EPS load(scale) lets Ghostscript render past the decompression bomb limit. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-128066</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-128066: Pillow: Memory DoS in TIFF and EXIF IFD parsing via overlapping tag data. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 13.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 13.0.0 or later (pip install &#x27;Pillow&gt;=13.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-42308</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-42308: Pillow has an integer overflow when processing fonts. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 12.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.2.0 or later (pip install &#x27;Pillow&gt;=12.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-42310</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-42310: Pillow has a PDF Parsing Trailer Infinite Loop (DoS). Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 12.2.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.2.0 or later (pip install &#x27;Pillow&gt;=12.2.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="requests" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>requests 2.19.1</b> <code>CVE-2026-25645</code>
+    <span class="muted">CVSS 5.5 &middot; package-level &middot; public HTTP route &middot; score 61.5</span></summary>
+  <div class="body">
+    <p>requests 2.19.1 is affected by CVE-2026-25645: Requests has Insecure Temp File Reuse in its extract_zipped_paths() utility function. Reachable code uses requests (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>requests is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 2.33.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade requests from 2.19.1 to 2.33.0 or later (pip install &#x27;requests&gt;=2.33.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="requests" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>requests 2.19.1</b> <code>CVE-2024-47081</code>
+    <span class="muted">CVSS 5.3 &middot; package-level &middot; public HTTP route &middot; score 60.9</span></summary>
+  <div class="body">
+    <p>requests 2.19.1 is affected by CVE-2024-47081: Requests vulnerable to .netrc credentials leak via malicious URLs. Reachable code uses requests (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>requests is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.3)</li><li>Fix available: 2.32.4</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade requests from 2.19.1 to 2.32.4 or later (pip install &#x27;requests&gt;=2.32.4&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2022-45199</code>
+    <span class="muted">CVSS 5.0 &middot; package-level &middot; public HTTP route &middot; score 60.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2022-45199: Pillow before 9.3.0 allows denial of service via SAMPLESPERPIXEL. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.0)</li><li>Fix available: 9.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 9.3.0 or later (pip install &#x27;Pillow&gt;=9.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>PYSEC-2023-175</code>
+    <span class="muted">CVSS 5.0 &middot; package-level &middot; public HTTP route &middot; score 60.0</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by PYSEC-2023-175: Pillow versions before v10.0.1 bundled libwebp binaries in wheels that are vulnerable to CVE-2023-5129 (previously CVE-2023-4863). Pillow v10.0.1 upgrades the bundled libwebp binary to v1.3.2. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 5.0)</li><li>Fix available: 10.0.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 10.0.1 or later (pip install &#x27;Pillow&gt;=10.0.1&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2023-43804</code>
+    <span class="muted">CVSS 8.1 &middot; transitive &middot; public HTTP route &middot; score 59.3</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2023-43804: `Cookie` HTTP header isn&#x27;t stripped on cross-origin redirects. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 8.1)</li><li>Fix available: 1.26.17</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.26.17 or later (pip install &#x27;urllib3&gt;=1.26.17&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2025-66418</code>
+    <span class="muted">CVSS 8.0 &middot; transitive &middot; public HTTP route &middot; score 59.0</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2025-66418: urllib3 allows an unbounded number of links in the decompression chain. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 2.6.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 2.6.0 or later (pip install &#x27;urllib3&gt;=2.6.0&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2025-66471</code>
+    <span class="muted">CVSS 8.0 &middot; transitive &middot; public HTTP route &middot; score 59.0</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2025-66471: urllib3 streaming API improperly handles highly compressed data. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 2.6.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 2.6.0 or later (pip install &#x27;urllib3&gt;=2.6.0&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2026-97689</code>
+    <span class="muted">CVSS 8.0 &middot; transitive &middot; public HTTP route &middot; score 59.0</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2026-97689: urllib3: HTTPResponse.stream()/read_chunked() buffers an unbounded chunk-size line into memory. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 8.0)</li><li>Fix available: 2.8.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 2.8.0 or later (pip install &#x27;urllib3&gt;=2.8.0&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>CVE-2026-55798</code>
+    <span class="muted">CVSS 4.5 &middot; package-level &middot; public HTTP route &middot; score 58.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by CVE-2026-55798: Pillow: WindowsViewer.get_command() OS command injection via unescaped shell path. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity MODERATE (CVSS 4.5)</li><li>Fix available: 12.3.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 12.3.0 or later (pip install &#x27;Pillow&gt;=12.3.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="jinja2" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Jinja2 2.11.2</b> <code>CVE-2024-56326</code>
+    <span class="muted">CVSS 7.8 &middot; transitive &middot; public HTTP route &middot; score 58.4</span></summary>
+  <div class="body">
+    <p>Jinja2 2.11.2 is affected by CVE-2024-56326: Jinja has a sandbox breakout through indirect reference to format method. Jinja2 is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Jinja2 is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.8)</li><li>Fix available: 3.1.5</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Jinja2 from 2.11.2 to 3.1.5 or later (pip install &#x27;Jinja2&gt;=3.1.5&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="flask" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Flask 1.1.2</b> <code>CVE-2026-27205</code>
+    <span class="muted">CVSS 4.3 &middot; package-level &middot; public HTTP route &middot; score 57.9</span></summary>
+  <div class="body">
+    <p>Flask 1.1.2 is affected by CVE-2026-27205: Flask session does not add `Vary: Cookie` header when accessed in some ways. Reachable code uses Flask (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Flask is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 4.3)</li><li>Fix available: 3.1.3</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Flask from 1.1.2 to 3.1.3 or later (pip install &#x27;Flask&gt;=3.1.3&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="certifi" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>certifi 2018.11.29</b> <code>CVE-2023-37920</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>certifi 2018.11.29 is affected by CVE-2023-37920: Removal of e-Tugra root certificate. certifi is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>certifi is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2023.7.22</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade certifi from 2018.11.29 to 2023.7.22 or later (pip install &#x27;certifi&gt;=2023.7.22&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="certifi" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>certifi 2018.11.29</b> <code>CVE-2024-39689</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>certifi 2018.11.29 is affected by CVE-2024-39689: Certifi is a curated collection of Root Certificates for validating the trustworthiness of SSL certificates while verifying the identity of TLS hosts. Certifi starting in 2021.05.30 and prior to 2024.07.4 recognized root certificates from `. certifi is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>certifi is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2024.7.4</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade certifi from 2018.11.29 to 2024.7.4 or later (pip install &#x27;certifi&gt;=2024.7.4&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="idna" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>idna 2.7</b> <code>CVE-2024-3651</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>idna 2.7 is affected by CVE-2024-3651: Internationalized Domain Names in Applications (IDNA) vulnerable to denial of service from specially crafted inputs to idna.encode. idna is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>idna is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 3.7</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade idna from 2.7 to 3.7 or later (pip install &#x27;idna&gt;=3.7&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2019-11324</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2019-11324: Improper Certificate Validation in urllib3. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 1.24.2</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.24.2 or later (pip install &#x27;urllib3&gt;=1.24.2&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2026-21441</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2026-21441: Decompression-bomb safeguards bypassed when following HTTP redirects (streaming API). urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2.6.3</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 2.6.3 or later (pip install &#x27;urllib3&gt;=2.6.3&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2023-25577</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2023-25577: High resource usage when parsing multipart form data with many fields. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2.2.3</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 2.2.3 or later (pip install &#x27;Werkzeug&gt;=2.2.3&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2023-46136</code>
+    <span class="muted">CVSS 7.5 &middot; transitive &middot; public HTTP route &middot; score 57.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2023-46136: Werkzeug is a comprehensive WSGI web application library. If an upload of a file that starts with CR or LF and then is followed by megabytes of data without these characters: all of these bytes are appended chunk by chunk into internal byte. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity HIGH (CVSS 7.5)</li><li>Fix available: 2.3.8</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 2.3.8 or later (pip install &#x27;Werkzeug&gt;=2.3.8&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="certifi" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>certifi 2018.11.29</b> <code>CVE-2022-23491</code>
+    <span class="muted">CVSS 6.8 &middot; transitive &middot; public HTTP route &middot; score 55.4</span></summary>
+  <div class="body">
+    <p>certifi 2018.11.29 is affected by CVE-2022-23491: Certifi removing TrustCor root certificate. certifi is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>certifi is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 6.8)</li><li>Fix available: 2022.12.7</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade certifi from 2018.11.29 to 2022.12.7 or later (pip install &#x27;certifi&gt;=2022.12.7&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2020-26137</code>
+    <span class="muted">CVSS 6.5 &middot; transitive &middot; public HTTP route &middot; score 54.5</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2020-26137: CRLF injection in urllib3. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 6.5)</li><li>Fix available: 1.25.9</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.25.9 or later (pip install &#x27;urllib3&gt;=1.25.9&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2018-25091</code>
+    <span class="muted">CVSS 6.1 &middot; transitive &middot; public HTTP route &middot; score 53.3</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2018-25091: Authorization Header forwarded on redirect. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 6.1)</li><li>Fix available: 1.24.2</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.24.2 or later (pip install &#x27;urllib3&gt;=1.24.2&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2019-11236</code>
+    <span class="muted">CVSS 6.1 &middot; transitive &middot; public HTTP route &middot; score 53.3</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2019-11236: Improper Neutralization of CRLF Sequences in urllib3 library for Python. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 6.1)</li><li>Fix available: 1.24.3</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.24.3 or later (pip install &#x27;urllib3&gt;=1.24.3&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="pillow" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Pillow 8.1.0</b> <code>GHSA-4fx9-vc88-q2xc</code>
+    <span class="muted">CVSS 2.5 &middot; package-level &middot; public HTTP route &middot; score 52.5</span></summary>
+  <div class="body">
+    <p>Pillow 8.1.0 is affected by GHSA-4fx9-vc88-q2xc: Infinite loop in Pillow. Reachable code uses Pillow (POST /upload [app.py:62] -&gt; PIL.Image.open [app.py:63]). The advisory does not name a specific function, so treat this as likely relevant until reviewed.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>POST /upload</code><span class="where">app.py:62</span></li><li class="last"><code>PIL.Image.open</code><span class="where">app.py:63</span></li></ol>
+    <h4>Why this score</h4><ul><li>Pillow is used by reachable code; the advisory has no function-level data.</li><li>Reached from public HTTP route: POST /upload</li><li>Severity LOW (CVSS 2.5)</li><li>Fix available: 9.0.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Pillow from 8.1.0 to 9.0.0 or later (pip install &#x27;Pillow&gt;=9.0.0&#x27;).</p>
+    <p class="muted">Confidence: Medium: the package is used, but the advisory names no function (package-level) &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="jinja2" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Jinja2 2.11.2</b> <code>CVE-2025-27516</code>
+    <span class="muted">CVSS 5.5 &middot; transitive &middot; public HTTP route &middot; score 51.5</span></summary>
+  <div class="body">
+    <p>Jinja2 2.11.2 is affected by CVE-2025-27516: Jinja2 vulnerable to sandbox breakout through attr filter selecting format method. Jinja2 is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Jinja2 is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 3.1.6</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Jinja2 from 2.11.2 to 3.1.6 or later (pip install &#x27;Jinja2&gt;=3.1.6&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2024-49766</code>
+    <span class="muted">CVSS 5.5 &middot; transitive &middot; public HTTP route &middot; score 51.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2024-49766: Werkzeug safe_join not safe on Windows. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 3.0.6</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 3.0.6 or later (pip install &#x27;Werkzeug&gt;=3.0.6&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2025-66221</code>
+    <span class="muted">CVSS 5.5 &middot; transitive &middot; public HTTP route &middot; score 51.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2025-66221: Werkzeug safe_join() allows Windows special device names. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 3.1.4</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 3.1.4 or later (pip install &#x27;Werkzeug&gt;=3.1.4&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2026-102598</code>
+    <span class="muted">CVSS 5.5 &middot; transitive &middot; public HTTP route &middot; score 51.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2026-102598: Werkzeug safe_join() allows Windows special device names. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 3.1.9</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 3.1.9 or later (pip install &#x27;Werkzeug&gt;=3.1.9&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2026-27199</code>
+    <span class="muted">CVSS 5.5 &middot; transitive &middot; public HTTP route &middot; score 51.5</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2026-27199:  Werkzeug safe_join() allows Windows special device names. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.5)</li><li>Fix available: 3.1.6</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 3.1.6 or later (pip install &#x27;Werkzeug&gt;=3.1.6&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="jinja2" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Jinja2 2.11.2</b> <code>CVE-2024-34064</code>
+    <span class="muted">CVSS 5.4 &middot; transitive &middot; public HTTP route &middot; score 51.2</span></summary>
+  <div class="body">
+    <p>Jinja2 2.11.2 is affected by CVE-2024-34064: Jinja vulnerable to HTML attribute injection when passing user input as keys to xmlattr filter. Jinja2 is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Jinja2 is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.4)</li><li>Fix available: 3.1.4</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Jinja2 from 2.11.2 to 3.1.4 or later (pip install &#x27;Jinja2&gt;=3.1.4&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="idna" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>idna 2.7</b> <code>CVE-2026-45409</code>
+    <span class="muted">CVSS 5.3 &middot; transitive &middot; public HTTP route &middot; score 50.9</span></summary>
+  <div class="body">
+    <p>idna 2.7 is affected by CVE-2026-45409: Internationalized Domain Names in Applications (IDNA): Specially crafted inputs to idna.encode() can bypass CVE-2024-3651 fix. idna is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>idna is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.3)</li><li>Fix available: 3.15</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade idna from 2.7 to 3.15 or later (pip install &#x27;idna&gt;=3.15&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2025-50181</code>
+    <span class="muted">CVSS 5.3 &middot; transitive &middot; public HTTP route &middot; score 50.9</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2025-50181: urllib3 redirects are not disabled when retries are disabled on PoolManager instantiation. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.3)</li><li>Fix available: 2.5.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 2.5.0 or later (pip install &#x27;urllib3&gt;=2.5.0&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2026-44431</code>
+    <span class="muted">CVSS 5.3 &middot; transitive &middot; public HTTP route &middot; score 50.9</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2026-44431: urllib3: Sensitive headers forwarded across origins in proxied low-level redirects. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.3)</li><li>Fix available: 2.7.0</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 2.7.0 or later (pip install &#x27;urllib3&gt;=2.7.0&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2026-21860</code>
+    <span class="muted">CVSS 5.3 &middot; transitive &middot; public HTTP route &middot; score 50.9</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2026-21860:  Werkzeug safe_join() allows Windows special device names with compound extensions. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.3)</li><li>Fix available: 3.1.5</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 3.1.5 or later (pip install &#x27;Werkzeug&gt;=3.1.5&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2022-29361</code>
+    <span class="muted">CVSS 5.0 &middot; transitive &middot; public HTTP route &middot; score 50.0</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2022-29361: ** DISPUTED ** Improper parsing of HTTP requests in Pallets Werkzeug v2.1.0 and below allows attackers to perform HTTP Request Smuggling using a crafted HTTP request with multiple requests included inside the body. NOTE: the vendor&#x27;s positi. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.0)</li><li>Fix available: 2.1.1</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 2.1.1 or later (pip install &#x27;Werkzeug&gt;=2.1.1&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="werkzeug" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>Werkzeug 1.0.1</b> <code>CVE-2023-23934</code>
+    <span class="muted">CVSS 5.0 &middot; transitive &middot; public HTTP route &middot; score 50.0</span></summary>
+  <div class="body">
+    <p>Werkzeug 1.0.1 is affected by CVE-2023-23934: Incorrect parsing of nameless cookies leads to __Host- cookies bypass. Werkzeug is not called directly; it is a dependency of flask, which reachable code uses (GET /preview [app.py:56] -&gt; flask.request.args.get [app.py:58]). Fix it together with the next upgrade of flask.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li class="last"><code>flask.request.args.get</code><span class="where">app.py:58</span></li></ol>
+    <h4>Why this score</h4><ul><li>Werkzeug is not called directly but is a dependency of flask, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 5.0)</li><li>Fix available: 2.2.3</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade Werkzeug from 1.0.1 to 2.2.3 or later (pip install &#x27;Werkzeug&gt;=2.2.3&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2024-37891</code>
+    <span class="muted">CVSS 4.4 &middot; transitive &middot; public HTTP route &middot; score 48.2</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2024-37891: urllib3&#x27;s Proxy-Authorization request header isn&#x27;t stripped during cross-origin redirects. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 4.4)</li><li>Fix available: 1.26.19</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.26.19 or later (pip install &#x27;urllib3&gt;=1.26.19&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<details class="item" data-fix="urllib3" data-used="1" data-reach="1" data-prio="0">
+  <summary><span class="badge t-medium">Medium</span>
+    <b>urllib3 1.24.1</b> <code>CVE-2023-45803</code>
+    <span class="muted">CVSS 4.2 &middot; transitive &middot; public HTTP route &middot; score 47.6</span></summary>
+  <div class="body">
+    <p>urllib3 1.24.1 is affected by CVE-2023-45803: urllib3&#x27;s request body not stripped after redirect from 303 status changes request method to GET. urllib3 is not called directly; it is a dependency of requests, which reachable code uses (GET /preview [app.py:56] -&gt; helpers.fetch_preview() [app.py:58] -&gt; requests.get [helpers.py:24]). Fix it together with the next upgrade of requests.</p>
+    <h4>Proof: call path</h4><ol class="path"><li><code>GET /preview</code><span class="where">app.py:56</span></li><li><code>helpers.fetch_preview()</code><span class="where">app.py:58</span></li><li class="last"><code>requests.get</code><span class="where">helpers.py:24</span></li></ol>
+    <h4>Why this score</h4><ul><li>urllib3 is not called directly but is a dependency of requests, which reachable code uses.</li><li>Reached from public HTTP route: GET /preview</li><li>Severity MODERATE (CVSS 4.2)</li><li>Fix available: 1.26.18</li></ul>
+    
+    <p class="fix"><b>Fix:</b> Upgrade urllib3 from 1.24.1 to 1.26.18 or later (pip install &#x27;urllib3&gt;=1.26.18&#x27;).</p>
+    <p class="muted">Confidence: Low-Medium: the package is only used indirectly, through another package &middot; explanation by template</p>
+  </div>
+</details>
+<h2>Proven not reachable (12)</h2>
+<table><tr><th>Advisory</th><th>Package</th><th>Evidence</th><th>Why it is not reachable</th></tr><tr class="item" data-fix="jinja2" data-used="1" data-reach="0" data-prio="0"><td><code>CVE-2020-28493</code></td><td>Jinja2 2.11.2</td><td>function never called</td><td>The vulnerable function (jinja2.filters.urlize) is never called from any entry point.</td></tr><tr class="item" data-fix="jinja2" data-used="1" data-reach="0" data-prio="0"><td><code>CVE-2024-22195</code></td><td>Jinja2 2.11.2</td><td>function never called</td><td>The vulnerable function (jinja2.filters.xmlattr) is never called from any entry point.</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2019-6446</code></td><td>numpy 1.16.0</td><td>package not used</td><td>numpy is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2021-33430</code></td><td>numpy 1.16.0</td><td>package not used</td><td>numpy is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2021-34141</code></td><td>numpy 1.16.0</td><td>package not used</td><td>numpy is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2021-41495</code></td><td>numpy 1.16.0</td><td>package not used</td><td>numpy is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2021-41496</code></td><td>numpy 1.16.0</td><td>package not used</td><td>numpy is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2018-1000805</code></td><td>paramiko 2.4.0</td><td>package not used</td><td>paramiko is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2018-7750</code></td><td>paramiko 2.4.0</td><td>package not used</td><td>paramiko is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2022-24302</code></td><td>paramiko 2.4.0</td><td>package not used</td><td>paramiko is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="" data-used="0" data-reach="0" data-prio="0"><td><code>CVE-2026-44405</code></td><td>paramiko 2.4.0</td><td>package not used</td><td>paramiko is not imported by the analysed code (installed but unused).</td></tr><tr class="item" data-fix="pillow" data-used="1" data-reach="0" data-prio="0"><td><code>CVE-2022-22817</code></td><td>Pillow 8.1.0</td><td>function never called</td><td>The vulnerable function (PIL.ImageMath.eval) is never called from any entry point. It is referenced in helpers.legacy_pixel_filter (helpers.py:34), but nothing reachable calls that code.</td></tr></table>
+<h2>Limitations</h2>
+<ul class="muted"><li>Static analysis cannot see dynamic calls (getattr, plugin loading, eval) or code outside the analysed folder.</li>
+<li>Function-level data comes from a hand-curated symbol map for a subset of advisories; the rest are reported at package level with lower confidence.</li>
+<li>Reachable means "an entry point can reach the vulnerable code", not "this is exploitable". Conditions in the advisory still apply.</li>
+<li>Only Python projects with pinned requirements are supported in this version.</li></ul>
+<footer>Reachable 1.0.0 &middot; defensive analysis of local source and public advisories only.</footer>
+</div><script>
+(function(){
+var boxes=[].slice.call(document.querySelectorAll('.fixbox'));
+var items=[].slice.call(document.querySelectorAll('.item'));
+var total=items.length;
+function set(id,n){var e=document.getElementById(id);if(e)e.textContent=n;}
+function bar(id,n){var e=document.getElementById(id);if(e)e.style.width=(total?Math.round(n/total*100):0)+'%';}
+function recalc(){
+  var on={};boxes.forEach(function(b){if(b.checked)on[b.value]=1;});
+  var c={alerts:0,used:0,reach:0,prio:0};
+  items.forEach(function(el){
+    var fixed=!!on[el.getAttribute('data-fix')];
+    el.classList.toggle('fixed',fixed);
+    if(fixed)return;
+    c.alerts++;
+    if(el.getAttribute('data-used')==='1')c.used++;
+    if(el.getAttribute('data-reach')==='1')c.reach++;
+    if(el.getAttribute('data-prio')==='1')c.prio++;
+  });
+  ['alerts','used','reach','prio'].forEach(function(k){set('n-'+k,c[k]);bar('b-'+k,c[k]);});
+}
+boxes.forEach(function(b){b.addEventListener('change',recalc);});
+})();
+</script></body></html>
