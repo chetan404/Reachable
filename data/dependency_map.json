@@ -1,0 +1,12 @@
+{
+  "_comment": "Direct runtime dependencies of common packages, used to reason about transitive use. Extend as needed.",
+  "flask": ["werkzeug", "jinja2", "itsdangerous", "click"],
+  "jinja2": ["markupsafe"],
+  "requests": ["urllib3", "idna", "certifi", "chardet", "charset-normalizer"],
+  "django": ["asgiref", "sqlparse"],
+  "fastapi": ["starlette", "pydantic"],
+  "starlette": ["anyio"],
+  "paramiko": ["cryptography", "bcrypt", "pynacl"],
+  "boto3": ["botocore", "s3transfer", "jmespath"],
+  "botocore": ["urllib3", "jmespath", "python-dateutil"]
+}

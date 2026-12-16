@@ -1,0 +1,4 @@
+currency: INR
+page_size: 20
+feature_flags:
+  previews: true

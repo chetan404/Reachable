@@ -1,0 +1,78 @@
+{
+  "_comment": "Hand-curated map from advisories to the vulnerable code symbol(s). Used when OSV has no function-level data. Entries without a symbol list fall back to package-level reachability. Verify each entry against the advisory text before relying on it.",
+  "call_safety": {
+    "yaml.load": {"arg_index": 1, "kwarg": "Loader", "safe_names": ["SafeLoader", "CSafeLoader", "BaseLoader", "CBaseLoader"]},
+    "yaml.load_all": {"arg_index": 1, "kwarg": "Loader", "safe_names": ["SafeLoader", "CSafeLoader", "BaseLoader", "CBaseLoader"]}
+  },
+  "kwarg_rules": [
+    {"call": "flask.Flask.run", "kwarg": "debug", "value": true, "emits": "werkzeug.debug:enabled"}
+  ],
+  "vulns": {
+    "CVE-2020-14343": {
+      "package": "PyYAML",
+      "symbols": ["yaml.load", "yaml.load_all", "yaml.full_load", "yaml.full_load_all"],
+      "note": "Arbitrary code execution when untrusted YAML is parsed with FullLoader / full_load. Not triggered when a safe loader is passed explicitly.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2020-14343"
+    },
+    "CVE-2020-1747": {
+      "package": "PyYAML",
+      "symbols": ["yaml.load", "yaml.load_all", "yaml.full_load", "yaml.full_load_all"],
+      "note": "FullLoader arbitrary code execution via python/object/new. Not triggered when a safe loader is passed explicitly.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2020-1747"
+    },
+    "CVE-2018-18074": {
+      "package": "requests",
+      "symbols": ["requests.get", "requests.post", "requests.put", "requests.patch", "requests.delete", "requests.head", "requests.options", "requests.request", "requests.Session.get", "requests.Session.post", "requests.Session.put", "requests.Session.patch", "requests.Session.delete", "requests.Session.head", "requests.Session.options", "requests.Session.request", "requests.Session.send"],
+      "note": "Authorization header kept when a redirect goes from HTTPS to HTTP. Any outbound request that follows redirects can be affected.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2018-18074"
+    },
+    "CVE-2023-32681": {
+      "package": "requests",
+      "symbols": ["requests.get", "requests.post", "requests.put", "requests.patch", "requests.delete", "requests.head", "requests.options", "requests.request", "requests.Session.get", "requests.Session.post", "requests.Session.put", "requests.Session.patch", "requests.Session.delete", "requests.Session.head", "requests.Session.options", "requests.Session.request", "requests.Session.send"],
+      "note": "Proxy-Authorization header can leak to the destination on HTTPS redirects.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2023-32681"
+    },
+    "CVE-2020-28493": {
+      "package": "Jinja2",
+      "symbols": ["jinja2.filters.urlize"],
+      "note": "Regular-expression DoS in the urlize filter. Only reachable if a template applies |urlize.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2020-28493"
+    },
+    "CVE-2024-22195": {
+      "package": "Jinja2",
+      "symbols": ["jinja2.filters.xmlattr"],
+      "note": "XSS through the xmlattr filter when attribute keys contain spaces. Only reachable if a template applies |xmlattr.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-22195"
+    },
+    "CVE-2023-30861": {
+      "package": "Flask",
+      "symbols": ["flask.session"],
+      "note": "Session cookie may be cached by a caching proxy and served to other users. Requires the app to use sessions behind such a proxy, which static analysis cannot see.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2023-30861"
+    },
+    "CVE-2024-34069": {
+      "package": "Werkzeug",
+      "symbols": ["werkzeug.debug:enabled"],
+      "note": "The interactive debugger can allow code execution. Only present when the app runs with debug=True.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2024-34069"
+    },
+    "CVE-2022-22817": {
+      "package": "Pillow",
+      "symbols": ["PIL.ImageMath.eval"],
+      "note": "PIL.ImageMath.eval allows arbitrary expression evaluation. Only reachable if the app calls ImageMath.eval.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2022-22817"
+    },
+    "CVE-2019-6446": {
+      "package": "numpy",
+      "symbols": ["numpy.load"],
+      "note": "numpy.load unpickles data by default in affected versions.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2019-6446"
+    },
+    "CVE-2018-1000805": {
+      "package": "paramiko",
+      "symbols": ["paramiko.Transport.start_server", "paramiko.ServerInterface"],
+      "note": "Authentication bypass in the paramiko SSH server code. Client-only use is not affected.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2018-1000805"
+    }
+  }
+}

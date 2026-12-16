@@ -1,0 +1,16 @@
+# Intentionally outdated pins for the Reachable demo. Do NOT deploy this app.
+Flask==1.1.2
+Werkzeug==1.0.1
+Jinja2==2.11.2
+MarkupSafe==1.1.1
+itsdangerous==1.1.0
+click==7.1.2
+PyYAML==5.3
+requests==2.19.1
+urllib3==1.24.1
+idna==2.7
+certifi==2018.11.29
+chardet==3.0.4
+Pillow==8.1.0
+numpy==1.16.0
+paramiko==2.4.0
