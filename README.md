@@ -81,7 +81,7 @@ python -m pytest -q
 | Installed but never imported | numpy, paramiko | not reachable |
 | Indirect dependency | urllib3, idna via `requests` | Medium (transitive, lower confidence) |
 
-With the bundled snapshot the funnel is **18 alerts -> 16 in used packages -> 13 reachable -> 6 priority (2 Critical, 4 High)**, with 5 proven not reachable. Seven package upgrades clear everything reachable.
+With the bundled snapshot the funnel is **122 alerts -> 113 in used packages -> 110 reachable -> 16 priority (2 Critical, 14 High)**, with 5 proven not reachable. 
 
 ## Architecture
 
