@@ -24,7 +24,7 @@ A normal dependency scan lists every known CVE in every package: hundreds of ale
 Requirements: Python 3.10+.
 
 ```bash
-git clone <your-repo-url> reachable && cd reachable
+git clone https://github.com/chetan404/Reachable.git reachable && cd reachable
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -81,7 +81,12 @@ python -m pytest -q
 | Installed but never imported | numpy, paramiko | not reachable |
 | Indirect dependency | urllib3, idna via `requests` | Medium (transitive, lower confidence) |
 
-With the bundled snapshot the funnel is **122 alerts -> 113 in used packages -> 110 reachable -> 16 priority (2 Critical, 14 High)**, with 5 proven not reachable. 
+With live OSV.dev data (run 2026-12-16): 122 alerts -> 113 in used
+packages -> 110 reachable -> 16 priority (2 Critical, 14 High), with 12
+proven not reachable. Most of the other reachable alerts are
+package-level or transitive findings with lower confidence (Medium). A
+fix plan of nine package upgrades covers every reachable alert
+upgrading Pillow alone clears 71. 
 
 ## Architecture
 
